@@ -73,6 +73,7 @@
             <input type="file" id="fileInput" accept="image/*" style="display:none;">
             <button class="cyber-btn" onclick="openUpload()"><span>⬆️</span> RASM JOYLASHTIRISH</button>
             <button class="cyber-btn cam-btn" id="cameraBtn" onclick="toggleCamera()"><span>📷</span> KAMERANI OCHISH</button>
+            <button class="cyber-btn" id="switchCamBtn" onclick="switchCamera()" style="display:none; border-color:#f59e0b;"><span>🔄</span> OLD / ORQA KAMERA</button>
             <button class="cyber-btn search-btn" onclick="startSearch()"><span>🔍</span> QIDIRISH</button>
             <div class="gauge-wrapper">
                 <div class="gauge-circle" id="gaugeCircle">
@@ -110,6 +111,7 @@ let uploadedImageSrc = "";
 let aiReady = false;
 let cloudPeople = [];
 let cameraStream = null;
+let currentFacing = "environment";
 
 async function unlockSystem() {
     const password = document.getElementById("userPassInput").value.trim();
@@ -157,8 +159,8 @@ function stopCamera() {
         cameraStream.getTracks().forEach(function(t) { t.stop(); });
         cameraStream = null;
     }
-    const video = document.getElementById("cameraVideo");
-    video.style.display = "none";
+    document.getElementById("cameraVideo").style.display = "none";
+    document.getElementById("switchCamBtn").style.display = "none";
     document.getElementById("cameraBtn").innerHTML = "<span>📷</span> KAMERANI OCHISH";
 }
 
@@ -181,42 +183,63 @@ document.getElementById("sysStatus").innerText = "Rasm yuklandi. Qidirishga tayy
 };
 reader.readAsDataURL(file);
 };
+async function startCameraStream() {
+    const video = document.getElementById("cameraVideo");
+    const qImg = document.getElementById("queryImage");
+    const camBtn = document.getElementById("cameraBtn");
+    const switchBtn = document.getElementById("switchCamBtn");
+
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(function(t) { t.stop(); });
+    }
+
+    try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: currentFacing },
+            audio: false
+        });
+        qImg.style.display = "none";
+        document.getElementById("queryPlaceholder").style.display = "none";
+        video.srcObject = cameraStream;
+        video.style.display = "block";
+        switchBtn.style.display = "flex";
+        camBtn.innerHTML = "<span>📸</span> SURATGA OLISH";
+        document.getElementById("sysStatus").innerText = (currentFacing === "user" ? "Old kamera" : "Orqa kamera") + " faol. SURATGA OLISH ni bosing";
+    } catch (err) {
+        alert("Kameraga ruxsat berilmadi yoki kamera topilmadi!");
+    }
+}
+
+async function switchCamera() {
+    currentFacing = (currentFacing === "environment") ? "user" : "environment";
+    await startCameraStream();
+}
+
 async function toggleCamera() {
-const video = document.getElementById("cameraVideo");
-const qImg = document.getElementById("queryImage");
-const camBtn = document.getElementById("cameraBtn");
-if (cameraStream) {
-const canvas = document.createElement("canvas");
-canvas.width = video.videoWidth || 640;
-canvas.height = video.videoHeight || 480;
-canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-uploadedImageSrc = await resizeForAI(canvas.toDataURL("image/jpeg", 0.9));
-stopCamera();
-qImg.src = uploadedImageSrc;
-qImg.style.display = "block";
-qImg.style.objectPosition = "top center";
-document.getElementById("sysStatus").innerText = "Kameradan rasm olindi. Qidirishga tayyor";
-return;
-}
-try {
-cameraStream = await navigator.mediaDevices.getUserMedia({
-video: { facingMode: "environment" },
-audio: false
-});
-qImg.style.display = "none";
-document.getElementById("queryPlaceholder").style.display = "none";
-video.srcObject = cameraStream;
-video.style.display = "block";
-camBtn.innerHTML = "📸 SURATGA OLISH";
-document.getElementById("sysStatus").innerText = "Kamera faol. SURATGA OLISH ni bosing";
-} catch (err) {
-alert("Kameraga ruxsat berilmadi yoki kamera topilmadi! Brauzerda kameraga ruxsat bering.");
-}
+    const video = document.getElementById("cameraVideo");
+    const qImg = document.getElementById("queryImage");
+
+    if (cameraStream) {
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+        uploadedImageSrc = await resizeForAI(canvas.toDataURL("image/jpeg", 0.9));
+
+        stopCamera();
+        qImg.src = uploadedImageSrc;
+        qImg.style.display = "block";
+        qImg.style.objectPosition = "top center";
+        document.getElementById("sysStatus").innerText = "Kameradan rasm olindi. Qidirishga tayyor";
+        return;
+    }
+
+    await startCameraStream();
 }
 async function loadCloudData() {
-const res = await fetch("/api/baza");
-cloudPeople = await res.json();
-document.getElementById("dbConnStatus").innerText = "HTTPS Bulut (" + cloudPeople.length + " ta shaxs)";
+    const res = await fetch("/api/baza");
+    cloudPeople = await res.json();
+    document.getElementById("dbConnStatus").innerText = "HTTPS Bulut (" + cloudPeople.length + " ta shaxs)";
 }
 async function initAI() {
 await faceapi.nets.ssdMobilenetv1.loadFromUri('./models');
