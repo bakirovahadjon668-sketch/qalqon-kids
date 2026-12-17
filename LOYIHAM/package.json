@@ -1,0 +1,6 @@
+{
+  "name": "qalqon-kids-biometric",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
