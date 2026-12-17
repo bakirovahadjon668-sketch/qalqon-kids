@@ -45,7 +45,7 @@
 <div id="userLock" style="position:fixed;inset:0;background:#050d15;display:flex;justify-content:center;align-items:center;z-index:999;padding:20px;">
     <div style="background:#0a1f33;border:2px solid #22d3ee;border-radius:16px;padding:30px;width:100%;max-width:360px;text-align:center;">
         <h2 style="color:#22d3ee;margin-bottom:18px;">🔐 IDENTIFIKATSIYA TIZIMI</h2>
-        <input type="password" id="userPassInput" placeholder="Kirish paroli (12345)" style="width:100%;padding:12px;margin-bottom:14px;background:#05111d;border:1px solid #38bdf8;border-radius:8px;color:#fff;">
+        <input type="password" id="userPassInput" placeholder="Kirish paroli" style="width:100%;padding:12px;margin-bottom:14px;background:#05111d;border:1px solid #38bdf8;border-radius:8px;color:#fff;">
         <button onclick="unlockSystem()" style="width:100%;padding:12px;background:#22d3ee;color:#05111d;font-weight:bold;border:none;border-radius:8px;cursor:pointer;">KIRISH</button>
     </div>
 </div>
@@ -70,6 +70,7 @@
         <div class="center-col">
             <input type="file" id="fileInput" accept="image/*" style="display:none;">
             <button class="cyber-btn" id="uploadBtn"><span>⬆️</span> RASM JOYLASHTIRISH</button>
+            <button class="cyber-btn" id="cameraBtn" style="border-color:#38bdf8;"><span>📷</span> KAMERANI OCHISH</button>
             <button class="cyber-btn search-btn" id="searchBtn"><span>🔍</span> QIDIRISH</button>
             <div class="gauge-wrapper">
                 <div class="gauge-circle" id="gaugeCircle">
@@ -89,6 +90,7 @@
                 <div class="corner bl"></div><div class="corner br"></div>
                 <div class="scan-line" id="scanLine"></div>
                 <img id="queryImage" src="">
+                <video id="cameraVideo" autoplay playsinline style="display:none; width:100%; height:100%; object-fit:cover;"></video>
                 <div id="queryPlaceholder" class="placeholder-text">Rasm joylashtiring...</div>
             </div>
             <div class="status-card">
