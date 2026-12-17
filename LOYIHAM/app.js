@@ -17,14 +17,35 @@ async function unlockSystem() {
     }
 }
 
+// Telefon rasmlarini AI uchun optimal o'lchamga keltirish
+function resizeForAI(dataUrl) {
+    return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxDim = 640;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+        };
+        img.src = dataUrl;
+    });
+}
+
 document.getElementById("uploadBtn").onclick = () => document.getElementById("fileInput").click();
 
 document.getElementById("fileInput").onchange = function(event) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function(e) {
-        uploadedImageSrc = e.target.result;
+    reader.onload = async function(e) {
+        uploadedImageSrc = await resizeForAI(e.target.result);
         const qImg = document.getElementById("queryImage");
         qImg.src = uploadedImageSrc;
         qImg.style.display = "block";
@@ -59,10 +80,11 @@ document.getElementById("searchBtn").onclick = async function() {
     await loadCloudData();
 
     const qImgEl = await faceapi.fetchImage(uploadedImageSrc);
-    const qDet = await faceapi.detectSingleFace(qImgEl).withFaceLandmarks().withFaceDescriptor();
+    const options = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 });
+    const qDet = await faceapi.detectSingleFace(qImgEl, options).withFaceLandmarks().withFaceDescriptor();
     document.getElementById("scanLine").style.display = "none";
 
-    if (!qDet) return alert("Rasmda yuz aniqlanmadi!");
+    if (!qDet) return alert("Rasmda yuz aniqlanmadi! Yuz aniqroq ko'ringan rasm yuklang.");
     if (!cloudPeople.length) return alert("Bulutli baza bo'sh!");
 
     let bestMatch = null, lowestDist = 1.0;
