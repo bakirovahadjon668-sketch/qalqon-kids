@@ -127,15 +127,21 @@ async function unlockSystem() {
 }
 
 function resizeForAI(dataUrl) {
-    return new Promise(resolve => {
+    return new Promise(function(resolve) {
         const img = new Image();
-        img.onload = () => {
+        img.onload = function() {
             const canvas = document.createElement("canvas");
             const maxDim = 640;
-            let w = img.width, h = img.height;
+            let w = img.width;
+            let h = img.height;
             if (w > maxDim || h > maxDim) {
-                if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-                else { w = Math.round(w * maxDim / h); h = maxDim; }
+                if (w > h) {
+                    h = Math.round(h * maxDim / w);
+                    w = maxDim;
+                } else {
+                    w = Math.round(w * maxDim / h);
+                    h = maxDim;
+                }
             }
             canvas.width = w;
             canvas.height = h;
@@ -148,7 +154,7 @@ function resizeForAI(dataUrl) {
 
 function stopCamera() {
     if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream.getTracks().forEach(function(t) { t.stop(); });
         cameraStream = null;
     }
     const video = document.getElementById("cameraVideo");
@@ -160,11 +166,10 @@ function openUpload() {
     stopCamera();
     document.getElementById("fileInput").click();
 }
-
 document.getElementById("fileInput").onchange = function(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
 reader.onload = async function(e) {
 uploadedImageSrc = await resizeForAI(e.target.result);
 const qImg = document.getElementById("queryImage");
@@ -225,8 +230,14 @@ async function startSearch() {
 if (cameraStream) {
 await toggleCamera();
 }
-if (!uploadedImageSrc) return alert("Avval rasm yuklang yoki kameradan suratga oling!");
-if (!aiReady) return alert("AI yuklanmoqda!");
+if (!uploadedImageSrc) {
+alert("Avval rasm yuklang yoki kameradan suratga oling!");
+return;
+}
+if (!aiReady) {
+alert("AI yuklanmoqda!");
+return;
+}
 document.getElementById("scanLine").style.display = "block";
 document.getElementById("sysStatus").innerText = "HTTPS bazadan qidirilmoqda...";
 await loadCloudData();
@@ -234,26 +245,39 @@ const qImgEl = await faceapi.fetchImage(uploadedImageSrc);
 const options = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 });
 const qDet = await faceapi.detectSingleFace(qImgEl, options).withFaceLandmarks().withFaceDescriptor();
 document.getElementById("scanLine").style.display = "none";
-if (!qDet) return alert("Rasmda yuz aniqlanmadi! Yuz aniqroq ko'ringan rasm oling.");
-if (!cloudPeople.length) return alert("Bulutli baza bo'sh!");
-let bestMatch = null, lowestDist = 1.0;
-cloudPeople.forEach(p => {
+if (!qDet) {
+alert("Rasmda yuz aniqlanmadi! Yuz aniqroq ko'ringan rasm oling.");
+return;
+}
+if (!cloudPeople.length) {
+alert("Bulutli baza bo'sh!");
+return;
+}
+let bestMatch = null;
+let lowestDist = 1.0;
+cloudPeople.forEach(function(p) {
 if (p.descriptor) {
 const dist = faceapi.euclideanDistance(qDet.descriptor, new Float32Array(p.descriptor));
-if (dist < lowestDist) { lowestDist = dist; bestMatch = p; }
+if (dist < lowestDist) {
+lowestDist = dist;
+bestMatch = p;
+}
 }
 });
-let sim = lowestDist < 0.55 ? Math.min(99, Math.round(75 + (0.55 - lowestDist) * 45)) : Math.max(0, Math.round((1 - lowestDist) * 100));
+let sim = lowestDist < 0.55
+? Math.min(99, Math.round(75 + (0.55 - lowestDist) * 45))
+: Math.max(0, Math.round((1 - lowestDist) * 100));
 document.getElementById("matchPercent").innerText = sim + "%";
 if (bestMatch && lowestDist < 0.58) {
 const dbImg = document.getElementById("dbImage");
-dbImg.src = bestMatch.photo; dbImg.style.display = "block";
+dbImg.src = bestMatch.photo;
+dbImg.style.display = "block";
 dbImg.style.objectPosition = "top center";
 document.getElementById("dbPlaceholder").style.display = "none";
 document.getElementById("personName").innerText = bestMatch.name;
 document.getElementById("personAge").innerText = bestMatch.age;
 document.getElementById("personAddress").innerText = bestMatch.address;
-document.getElementById("gaugeCircle").style.background = conic-gradient(#10b981 ${sim * 3.6}deg, #1e293b 0deg);
+document.getElementById("gaugeCircle").style.background = "conic-gradient(#10b981 " + (sim * 3.6) + "deg, #1e293b 0deg)";
 document.getElementById("sysStatus").innerText = "Shaxs identifikatsiya qilindi";
 document.getElementById("lastMatch").innerText = "Tasdiqlandi (" + sim + "%)";
 } else {
@@ -263,11 +287,8 @@ document.getElementById("dbPlaceholder").innerText = "Bazada mos keluvchi shaxs 
 document.getElementById("personName").innerText = "Aniqlanmadi";
 document.getElementById("personAge").innerText = "---";
 document.getElementById("personAddress").innerText = "---";
-document.getElementById("gaugeCircle").style.background = conic-gradient(#ef4444 ${sim * 3.6}deg, #1e293b 0deg);
+document.getElementById("gaugeCircle").style.background = "conic-gradient(#ef4444 " + (sim * 3.6) + "deg, #1e293b 0deg)";
 document.getElementById("sysStatus").innerText = "Bazada topilmadi";
 document.getElementById("lastMatch").innerText = "Rad etildi (" + sim + "%)";
 }
 }
-</script>
-</body>
-</html>
