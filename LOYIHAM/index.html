@@ -334,10 +334,16 @@ document.getElementById("lastMatch").innerText = "Rad etildi (" + sim + "%)";
 }
 }
 (function initAcademyEmblem() {
+    const candidates = ["logo.jpg", "logo.jpeg", "logo.png"];
+    let idx = 0;
     const img = new Image();
-    img.src = "logo.jpeg"; // Agar faylingiz PNG bo'lsa "logo.png" deb yozing
+    img.onerror = function() {
+        idx++;
+        if (idx < candidates.length) img.src = candidates[idx];
+    };
+    img.src = candidates[0];
     img.onload = function() {
-        const size = 600;
+                const size = 600;
         const temp = document.createElement("canvas");
         temp.width = size; temp.height = size;
         const tCtx = temp.getContext("2d");
