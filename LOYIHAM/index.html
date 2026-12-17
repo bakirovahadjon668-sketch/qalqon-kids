@@ -49,6 +49,12 @@
         .scan-line { position: absolute; width: 100%; height: 3px; background: #34d399; box-shadow: 0 0 12px #34d399; top: 0; animation: scanMove 1.5s infinite linear; display: none; z-index: 3; }
         @keyframes scanMove { 0% { top: 5%; } 50% { top: 92%; } 100% { top: 5%; } }
         @media (max-width: 768px) { .grid-container { grid-template-columns: 1fr; } .header h1 { font-size: 20px; } }
+        .bg-emblem { position: fixed; top: 50%; left: 50%; width: 520px; height: 520px; transform: translate(-50%, -50%); z-index: 0; pointer-events: none; opacity: 0.45; }
+.bg-emblem canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#emblemRing { animation: spinEmblem 30s linear infinite; }
+@keyframes spinEmblem { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.main-frame { position: relative; z-index: 1; }
+@media (max-width: 768px) { .bg-emblem { width: 320px; height: 320px; } }
     </style>
 </head>
 <body>
@@ -58,6 +64,10 @@
         <input type="password" id="userPassInput" placeholder="Kirish paroli" style="width:100%;padding:12px;margin-bottom:14px;background:#05111d;border:1px solid #38bdf8;border-radius:8px;color:#fff;">
         <button onclick="unlockSystem()" style="width:100%;padding:12px;background:#22d3ee;color:#05111d;font-weight:bold;border:none;border-radius:8px;cursor:pointer;">KIRISH</button>
     </div>
+</div>
+<div class="bg-emblem">
+    <canvas id="emblemCenter" width="600" height="600"></canvas>
+    <canvas id="emblemRing" width="600" height="600"></canvas>
 </div>
 
 <div class="main-frame">
@@ -323,6 +333,52 @@ document.getElementById("sysStatus").innerText = "Bazada topilmadi";
 document.getElementById("lastMatch").innerText = "Rad etildi (" + sim + "%)";
 }
 }
+(function initAcademyEmblem() {
+    const img = new Image();
+    img.src = "logo.jpg"; // Agar faylingiz PNG bo'lsa "logo.png" deb yozing
+    img.onload = function() {
+        const size = 600;
+        const temp = document.createElement("canvas");
+        temp.width = size; temp.height = size;
+        const tCtx = temp.getContext("2d");
+
+        // Rasmni kvadrat markaziga chizish
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        tCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        // To'q ko'k orqa fonni avtomatik shaffof qilish (Remove Background)
+        const imgData = tCtx.getImageData(0, 0, size, size);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            if (r < 45 && g < 55 && b < 85) {
+                d[i + 3] = 0; // Shaffof qilish
+            }
+        }
+        tCtx.putImageData(imgData, 0, 0);
+
+        // 1. O'rtadagi qalqon (qimirlamaydigan qism)
+        const cCenter = document.getElementById("emblemCenter").getContext("2d");
+        cCenter.save();
+        cCenter.beginPath();
+        cCenter.arc(size / 2, size / 2, 168, 0, Math.PI * 2);
+        cCenter.clip();
+        cCenter.drawImage(temp, 0, 0);
+        cCenter.restore();
+
+        // 2. Tashqi aylana yozuvlar (aylanib turadigan qism)
+        const cRing = document.getElementById("emblemRing").getContext("2d");
+        cRing.save();
+        cRing.beginPath();
+        cRing.arc(size / 2, size / 2, 295, 0, Math.PI * 2);
+        cRing.arc(size / 2, size / 2, 168, 0, Math.PI * 2, true);
+        cRing.clip();
+        cRing.drawImage(temp, 0, 0);
+        cRing.restore();
+    };
+})();
 </script>
 </body>
 </html>
