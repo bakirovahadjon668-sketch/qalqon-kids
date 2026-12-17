@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qalqon Kids — Baza (Admin)</title>
+    <script src="face-api.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: radial-gradient(circle at center, #0d2538 0%, #050d15 100%); color: #fff; min-height: 100vh; padding: 20px; }
+        .login-screen { position: fixed; inset: 0; background: #050d15; display: flex; justify-content: center; align-items: center; z-index: 999; padding: 20px; }
+        .login-box { background: #0a1f33; border: 2px solid #10b981; border-radius: 16px; padding: 30px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 0 30px rgba(16, 185, 129, 0.3); }
+        .login-box h2 { color: #34d399; margin-bottom: 20px; font-size: 20px; }
+        .login-box input { width: 100%; padding: 12px; margin-bottom: 14px; background: #05111d; border: 1px solid #38bdf8; border-radius: 8px; color: #fff; font-size: 15px; }
+        .container { max-width: 1100px; margin: 0 auto; background: rgba(10, 28, 44, 0.85); border: 2px solid #10b981; border-radius: 16px; padding: 25px; display: none; }
+        .header { text-align: center; border-bottom: 2px solid #10b981; padding-bottom: 15px; margin-bottom: 25px; }
+        .header h1 { font-size: 22px; color: #34d399; }
+        .ai-badge { display: inline-block; margin-top: 8px; padding: 4px 14px; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; border-radius: 20px; font-size: 13px; color: #bae6fd; }
+        .layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 25px; }
+        @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }
+        .form-card, .list-card { background: rgba(6, 18, 30, 0.9); border: 1px solid #38bdf8; border-radius: 12px; padding: 20px; }
+        .list-card { border-color: #10b981; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; color: #bae6fd; margin-bottom: 5px; }
+        .form-group input { width: 100%; padding: 10px; background: #091a2a; border: 1px solid #38bdf8; border-radius: 6px; color: #fff; }
+        .save-btn { width: 100%; padding: 12px; background: #10b981; color: #05111d; font-size: 15px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; }
+        .save-btn:disabled { background: #334155; color: #94a3b8; }
+        .person-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 15px; margin-top: 15px; }
+        .person-item { background: #0c2236; border: 1px solid #22d3ee; border-radius: 10px; padding: 12px; display: flex; gap: 12px; align-items: center; position: relative; }
+        .person-item img { width: 60px; height: 70px; object-fit: cover; object-position: top center; border-radius: 6px; border: 1px solid #34d399; }
+        .delete-btn { position: absolute; top: 8px; right: 8px; background: #ef4444; color: #fff; border: none; padding: 2px 7px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+    <div class="login-box">
+        <h2>🔒 BAZA ADMIN PANELI</h2>
+        <input type="text" id="adminLogin" placeholder="Login (admin)">
+        <input type="password" id="adminPass" placeholder="Parol (qalqon2026)">
+        <button class="save-btn" onclick="checkAdminLogin()">KIRISH</button>
+    </div>
+</div>
+
+<div class="container" id="mainApp">
+    <div class="header">
+        <h1>QALQON KIDS — BULUTLI BAZA (HTTPS)</h1>
+    </div>
+    <div class="layout">
+        <div class="form-card">
+            <h2 style="color:#38bdf8; font-size:17px; margin-bottom:15px;">+ YANGI SHAXS KIRITISH</h2>
+            <div class="form-group"><label>F.I.Sh:</label><input type="text" id="pName" placeholder="Akmalbek Ergashev"></div>
+            <div class="form-group"><label>Yoshi:</label><input type="number" id="pAge" placeholder="10"></div>
+            <div class="form-group"><label>Yashash manzili:</label><input type="text" id="pAddress" placeholder="Toshkent sh., Mirzo Ulug'bek tumani"></div>
+            <div class="form-group"><label>Biometrik rasmi:</label><input type="file" id="pPhoto" accept="image/*"></div>
+            <button class="save-btn" id="saveBtn" onclick="addPerson()" disabled>AI YUKLANMOQDA...</button>
+        </div>
+        <div class="list-card">
+            <h2 style="color:#34d399; font-size:17px; display:flex; justify-content:space-between;">
+                <span>BAZADAGI SHAXSLAR</span><span id="totalCount">0 ta</span>
+            </h2>
+            <div class="person-grid" id="personList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function checkAdminLogin() {
+        const login = document.getElementById("adminLogin").value.trim();
+        const password = document.getElementById("adminPass").value.trim();
+        const res = await fetch("/api/baza?action=login_admin", {
+            method: "POST",
+            body: JSON.stringify({ login, password })
+        });
+        const data = await res.json();
+        if (data.ok) {
+            document.getElementById("loginScreen").style.display = "none";
+            document.getElementById("mainApp").style.display = "block";
+            initApp();
+        } else {
+            alert("Login yoki parol noto'g'ri!");
+        }
+    }
+
+    async function initApp() {
+        await faceapi.nets.ssdMobilenetv1.loadFromUri('./models');
+        await faceapi.nets.faceLandmark68Net.loadFromUri('./models');
+        await faceapi.nets.faceRecognitionNet.loadFromUri('./models');
+        document.getElementById("saveBtn").disabled = false;
+        document.getElementById("saveBtn").innerText = "BAZAGA SAQLASH";
+        renderList();
+    }
+
+    function compressImage(dataUrl) {
+        return new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement("canvas");
+                const maxW = 300;
+                const scale = maxW / img.width;
+                canvas.width = maxW;
+                canvas.height = img.height * scale;
+                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.75));
+            };
+            img.src = dataUrl;
+        });
+    }
+
+    async function addPerson() {
+        const name = document.getElementById("pName").value.trim();
+        const age = document.getElementById("pAge").value.trim();
+        const address = document.getElementById("pAddress").value.trim();
+        const file = document.getElementById("pPhoto").files[0];
+        if (!name || !age || !address || !file) return alert("Barcha maydonlarni to'ldiring!");
+
+        const btn = document.getElementById("saveBtn");
+        btn.disabled = true; btn.innerText = "SAQLANMOQDA...";
+
+        const reader = new FileReader();
+        reader.onload = async e => {
+            const img = await faceapi.fetchImage(e.target.result);
+            const det = await faceapi.detectSingleFace(img).withFaceLandmarks().withFaceDescriptor();
+            if (!det) {
+                alert("Rasmda yuz aniqlanmadi!");
+                btn.disabled = false; btn.innerText = "BAZAGA SAQLASH";
+                return;
+            }
+            const smallPhoto = await compressImage(e.target.result);
+            await fetch("/api/baza?action=add", {
+                method: "POST",
+                body: JSON.stringify({ name, age, address, photo: smallPhoto, descriptor: Array.from(det.descriptor) })
+            });
+            document.getElementById("pName").value = "";
+            document.getElementById("pAge").value = "";
+            document.getElementById("pAddress").value = "";
+            document.getElementById("pPhoto").value = "";
+            btn.disabled = false; btn.innerText = "BAZAGA SAQLASH";
+            renderList();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function deletePerson(id) {
+        await fetch("/api/baza?action=delete", { method: "POST", body: JSON.stringify({ id }) });
+        renderList();
+    }
+
+    async function renderList() {
+        const res = await fetch("/api/baza");
+        const list = await res.json();
+        document.getElementById("totalCount").innerText = list.length + " ta";
+        document.getElementById("personList").innerHTML = list.map(p => `
+            <div class="person-item">
+                <button class="delete-btn" onclick="deletePerson(${p.id})">X</button>
+                <img src="${p.photo}">
+                <div style="font-size:13px;"><b style="color:#38bdf8;">${p.name}</b><br>Yoshi: ${p.age}<br>${p.address}</div>
+            </div>
+        `).join('');
+    }
+</script>
+</body>
+</html>
