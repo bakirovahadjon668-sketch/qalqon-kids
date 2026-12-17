@@ -10,11 +10,11 @@
         body { background: radial-gradient(circle at center, #0d2538 0%, #050d15 100%); color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
         .main-frame { width: 100%; max-width: 1200px; background: rgba(10, 28, 44, 0.85); border: 2px solid #22d3ee; border-radius: 16px; box-shadow: 0 0 35px rgba(34, 211, 238, 0.3); padding: 25px 35px; }
         .header { text-align: center; margin-bottom: 25px; }
-        .header h1 { display: inline-block; font-size: 28px; letter-spacing: 3px; color: #e0f7fa; text-shadow: 0 0 15px rgba(34, 211, 238, 0.8); padding: 8px 30px; border-bottom: 2px solid #22d3ee; }
+        .header h1 { display: inline-block; font-size: 26px; letter-spacing: 2px; color: #e0f7fa; text-shadow: 0 0 15px rgba(34, 211, 238, 0.8); padding: 8px 25px; border-bottom: 2px solid #22d3ee; }
         .grid-container { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 30px; align-items: start; }
         .column-title { text-align: center; font-size: 16px; font-weight: 600; color: #bae6fd; margin-bottom: 15px; }
         .photo-box { width: 100%; height: 290px; background: rgba(6, 18, 30, 0.9); border: 2px solid #38bdf8; border-radius: 8px; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; }
-        .photo-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .photo-box img, .photo-box video { width: 100%; height: 100%; object-fit: cover; display: none; }
         .placeholder-text { color: #64748b; font-size: 14px; text-align: center; padding: 10px; }
         .info-card, .status-card { margin-top: 18px; background: rgba(15, 38, 58, 0.75); border: 1px solid #38bdf8; border-radius: 10px; padding: 15px; line-height: 1.75; font-size: 14px; }
         .info-card span { color: #38bdf8; font-weight: 600; }
@@ -22,12 +22,13 @@
         .status-card span { color: #34d399; font-weight: 600; }
         .bio-icons { margin-top: 15px; display: flex; justify-content: space-around; padding: 10px; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; color: #38bdf8; font-size: 13px; }
         .center-col { display: flex; flex-direction: column; align-items: center; padding-top: 32px; }
-        .cyber-btn { width: 100%; max-width: 280px; padding: 16px 20px; margin-bottom: 18px; background: linear-gradient(180deg, rgba(16, 52, 82, 0.9) 0%, rgba(9, 30, 50, 0.95) 100%); border: 2px solid #22d3ee; border-radius: 12px; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 0 18px rgba(34, 211, 238, 0.3); }
+        .cyber-btn { width: 100%; max-width: 280px; padding: 16px 20px; margin-bottom: 16px; background: linear-gradient(180deg, rgba(16, 52, 82, 0.9) 0%, rgba(9, 30, 50, 0.95) 100%); border: 2px solid #22d3ee; border-radius: 12px; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 0 18px rgba(34, 211, 238, 0.3); }
+        .cyber-btn.cam-btn { border-color: #38bdf8; }
         .cyber-btn.search-btn { border-color: #34d399; }
-        .gauge-wrapper { margin-top: 15px; text-align: center; }
-        .gauge-circle { width: 210px; height: 210px; border-radius: 50%; background: conic-gradient(#10b981 0deg, #1e293b 0deg); display: flex; justify-content: center; align-items: center; border: 3px solid #22d3ee; }
-        .gauge-inner { width: 160px; height: 160px; border-radius: 50%; background: #071726; border: 2px solid #10b981; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-        .percentage-text { font-size: 42px; font-weight: 800; }
+        .gauge-wrapper { margin-top: 12px; text-align: center; }
+        .gauge-circle { width: 200px; height: 200px; border-radius: 50%; background: conic-gradient(#10b981 0deg, #1e293b 0deg); display: flex; justify-content: center; align-items: center; border: 3px solid #22d3ee; }
+        .gauge-inner { width: 150px; height: 150px; border-radius: 50%; background: #071726; border: 2px solid #10b981; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .percentage-text { font-size: 40px; font-weight: 800; }
         .gauge-scale { display: flex; justify-content: space-between; width: 85px; font-size: 12px; color: #94a3b8; }
         .gauge-label { margin-top: 14px; font-size: 16px; font-weight: 600; color: #bae6fd; }
         .scanner-box { border: 2px solid #10b981; box-shadow: 0 0 22px rgba(16, 185, 129, 0.35); }
@@ -38,7 +39,7 @@
         .br { bottom: 10px; right: 10px; border-width: 0 4px 4px 0; }
         .scan-line { position: absolute; width: 100%; height: 3px; background: #34d399; box-shadow: 0 0 12px #34d399; top: 0; animation: scanMove 1.5s infinite linear; display: none; z-index: 3; }
         @keyframes scanMove { 0% { top: 5%; } 50% { top: 92%; } 100% { top: 5%; } }
-        @media (max-width: 768px) { .grid-container { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .grid-container { grid-template-columns: 1fr; } .header h1 { font-size: 20px; } }
     </style>
 </head>
 <body>
@@ -49,6 +50,7 @@
         <button onclick="unlockSystem()" style="width:100%;padding:12px;background:#22d3ee;color:#05111d;font-weight:bold;border:none;border-radius:8px;cursor:pointer;">KIRISH</button>
     </div>
 </div>
+
 <div class="main-frame">
     <div class="header"><h1>BIOMETRIK IDENTIFIKATSIYA TIZIMI</h1></div>
 
@@ -69,9 +71,9 @@
 
         <div class="center-col">
             <input type="file" id="fileInput" accept="image/*" style="display:none;">
-            <button class="cyber-btn" id="uploadBtn"><span>⬆️</span> RASM JOYLASHTIRISH</button>
-            <button class="cyber-btn" id="cameraBtn" style="border-color:#38bdf8;"><span>📷</span> KAMERANI OCHISH</button>
-            <button class="cyber-btn search-btn" id="searchBtn"><span>🔍</span> QIDIRISH</button>
+            <button class="cyber-btn" onclick="openUpload()"><span>⬆️</span> RASM JOYLASHTIRISH</button>
+            <button class="cyber-btn cam-btn" id="cameraBtn" onclick="toggleCamera()"><span>📷</span> KAMERANI OCHISH</button>
+            <button class="cyber-btn search-btn" onclick="startSearch()"><span>🔍</span> QIDIRISH</button>
             <div class="gauge-wrapper">
                 <div class="gauge-circle" id="gaugeCircle">
                     <div class="gauge-inner">
@@ -90,8 +92,8 @@
                 <div class="corner bl"></div><div class="corner br"></div>
                 <div class="scan-line" id="scanLine"></div>
                 <img id="queryImage" src="">
-                <video id="cameraVideo" autoplay playsinline style="display:none; width:100%; height:100%; object-fit:cover;"></video>
-                <div id="queryPlaceholder" class="placeholder-text">Rasm joylashtiring...</div>
+                <video id="cameraVideo" autoplay playsinline></video>
+                <div id="queryPlaceholder" class="placeholder-text">Rasm joylashtiring yoki kamerani oching...</div>
             </div>
             <div class="status-card">
                 <div><span>Holat:</span> <b id="sysStatus">Yuklanmoqda...</b></div>
@@ -102,6 +104,167 @@
         </div>
     </div>
 </div>
-    <script src="app.js"></script>
-</body>
-</html>
+
+<script>
+let uploadedImageSrc = "";
+let aiReady = false;
+let cloudPeople = [];
+let cameraStream = null;
+
+async function unlockSystem() {
+    const password = document.getElementById("userPassInput").value.trim();
+    const res = await fetch("/api/baza?action=login_user", {
+        method: "POST",
+        body: JSON.stringify({ password })
+    });
+    const data = await res.json();
+    if (data.ok) {
+        document.getElementById("userLock").style.display = "none";
+        initAI();
+    } else {
+        alert("Kirish paroli noto'g'ri!");
+    }
+}
+
+function resizeForAI(dataUrl) {
+    return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxDim = 640;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+        };
+        img.src = dataUrl;
+    });
+}
+
+function stopCamera() {
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+    }
+    const video = document.getElementById("cameraVideo");
+    video.style.display = "none";
+    document.getElementById("cameraBtn").innerHTML = "<span>📷</span> KAMERANI OCHISH";
+}
+
+function openUpload() {
+    stopCamera();
+    document.getElementById("fileInput").click();
+}
+
+document.getElementById("fileInput").onchange = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+reader.onload = async function(e) {
+uploadedImageSrc = await resizeForAI(e.target.result);
+const qImg = document.getElementById("queryImage");
+qImg.src = uploadedImageSrc;
+qImg.style.display = "block";
+qImg.style.objectPosition = "top center";
+document.getElementById("queryPlaceholder").style.display = "none";
+document.getElementById("sysStatus").innerText = "Rasm yuklandi. Qidirishga tayyor";
+};
+reader.readAsDataURL(file);
+};
+async function toggleCamera() {
+const video = document.getElementById("cameraVideo");
+const qImg = document.getElementById("queryImage");
+const camBtn = document.getElementById("cameraBtn");
+if (cameraStream) {
+const canvas = document.createElement("canvas");
+canvas.width = video.videoWidth || 640;
+canvas.height = video.videoHeight || 480;
+canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+uploadedImageSrc = await resizeForAI(canvas.toDataURL("image/jpeg", 0.9));
+stopCamera();
+qImg.src = uploadedImageSrc;
+qImg.style.display = "block";
+qImg.style.objectPosition = "top center";
+document.getElementById("sysStatus").innerText = "Kameradan rasm olindi. Qidirishga tayyor";
+return;
+}
+try {
+cameraStream = await navigator.mediaDevices.getUserMedia({
+video: { facingMode: "environment" },
+audio: false
+});
+qImg.style.display = "none";
+document.getElementById("queryPlaceholder").style.display = "none";
+video.srcObject = cameraStream;
+video.style.display = "block";
+camBtn.innerHTML = "📸 SURATGA OLISH";
+document.getElementById("sysStatus").innerText = "Kamera faol. SURATGA OLISH ni bosing";
+} catch (err) {
+alert("Kameraga ruxsat berilmadi yoki kamera topilmadi! Brauzerda kameraga ruxsat bering.");
+}
+}
+async function loadCloudData() {
+const res = await fetch("/api/baza");
+cloudPeople = await res.json();
+document.getElementById("dbConnStatus").innerText = "HTTPS Bulut (" + cloudPeople.length + " ta shaxs)";
+}
+async function initAI() {
+await faceapi.nets.ssdMobilenetv1.loadFromUri('./models');
+await faceapi.nets.faceLandmark68Net.loadFromUri('./models');
+await faceapi.nets.faceRecognitionNet.loadFromUri('./models');
+aiReady = true;
+document.getElementById("sysStatus").innerText = "Kutish rejimida (AI tayyor)";
+await loadCloudData();
+}
+async function startSearch() {
+if (cameraStream) {
+await toggleCamera();
+}
+if (!uploadedImageSrc) return alert("Avval rasm yuklang yoki kameradan suratga oling!");
+if (!aiReady) return alert("AI yuklanmoqda!");
+document.getElementById("scanLine").style.display = "block";
+document.getElementById("sysStatus").innerText = "HTTPS bazadan qidirilmoqda...";
+await loadCloudData();
+const qImgEl = await faceapi.fetchImage(uploadedImageSrc);
+const options = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 });
+const qDet = await faceapi.detectSingleFace(qImgEl, options).withFaceLandmarks().withFaceDescriptor();
+document.getElementById("scanLine").style.display = "none";
+if (!qDet) return alert("Rasmda yuz aniqlanmadi! Yuz aniqroq ko'ringan rasm oling.");
+if (!cloudPeople.length) return alert("Bulutli baza bo'sh!");
+let bestMatch = null, lowestDist = 1.0;
+cloudPeople.forEach(p => {
+if (p.descriptor) {
+const dist = faceapi.euclideanDistance(qDet.descriptor, new Float32Array(p.descriptor));
+if (dist < lowestDist) { lowestDist = dist; bestMatch = p; }
+}
+});
+let sim = lowestDist < 0.55 ? Math.min(99, Math.round(75 + (0.55 - lowestDist) * 45)) : Math.max(0, Math.round((1 - lowestDist) * 100));
+document.getElementById("matchPercent").innerText = sim + "%";
+if (bestMatch && lowestDist < 0.58) {
+const dbImg = document.getElementById("dbImage");
+dbImg.src = bestMatch.photo; dbImg.style.display = "block";
+dbImg.style.objectPosition = "top center";
+document.getElementById("dbPlaceholder").style.display = "none";
+document.getElementById("personName").innerText = bestMatch.name;
+document.getElementById("personAge").innerText = bestMatch.age;
+document.getElementById("personAddress").innerText = bestMatch.address;
+document.getElementById("gaugeCircle").style.background = conic-gradient(#10b981 ${sim * 3.6}deg, #1e293b 0deg);
+document.getElementById("sysStatus").innerText = "Shaxs identifikatsiya qilindi";
+document.getElementById("lastMatch").innerText = "Tasdiqlandi (" + sim + "%)";
+} else {
+document.getElementById("dbImage").style.display = "none";
+document.getElementById("dbPlaceholder").style.display = "block";
+document.getElementById("dbPlaceholder").innerText = "Bazada mos keluvchi shaxs topilmadi";
+document.getElementById("personName").innerText = "Aniqlanmadi";
+document.getElementById("personAge").innerText = "---";
+document.getElementById("personAddress").innerText = "---";
+document.getElementById("gaugeCircle").style.background = conic-gradient(#ef4444 ${sim * 3.6}deg, #1e293b 0deg);
+document.getElementById("sysStatus").innerText = "Bazada topilmadi";
+document.getElementById("lastMatch").innerText = "Rad etildi (" + sim + "%)";
+}
+}
