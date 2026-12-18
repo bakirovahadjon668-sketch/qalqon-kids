@@ -248,7 +248,7 @@ async function toggleCamera() {
     await startCameraStream();
 }
 async function loadCloudData() {
-           const res = await fetch("https://" + "qalqon-kids.netlify.app/api/baza");
+           const res = await fetch("/api/baza");
     cloudPeople = await res.json();
 }
 async function initAI() {
