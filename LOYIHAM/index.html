@@ -126,7 +126,6 @@
             <div class="status-card">
                 <div><span>Holat:</span> <b id="sysStatus">Yuklanmoqda...</b></div>
                 <div><span>Algoritm:</span> <b>YuzXarita AI v3.1</b></div>
-                <div><span>Baza ulanishi:</span> <b id="dbConnStatus">Tekshirilmoqda...</b></div>
                 <div><span>So'nggi moslik:</span> <b id="lastMatch">---</b></div>
             </div>
         </div>
@@ -266,7 +265,6 @@ async function toggleCamera() {
 async function loadCloudData() {
     const res = await fetch("/api/baza");
     cloudPeople = await res.json();
-    document.getElementById("dbConnStatus").innerText = "HTTPS Bulut (" + cloudPeople.length + " ta shaxs)";
 }
 async function initAI() {
 await faceapi.nets.ssdMobilenetv1.loadFromUri('./models');
@@ -394,6 +392,7 @@ document.getElementById("lastMatch").innerText = "Rad etildi (" + sim + "%)";
         cRing.restore();
     };
 })();
+    initAI();
 </script>
 </body>
 </html>
