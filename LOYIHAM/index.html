@@ -139,21 +139,6 @@ let cloudPeople = [];
 let cameraStream = null;
 let currentFacing = "environment";
 
-async function unlockSystem() {
-    const password = document.getElementById("userPassInput").value.trim();
-    const res = await fetch("/api/baza?action=login_user", {
-        method: "POST",
-        body: JSON.stringify({ password })
-    });
-    const data = await res.json();
-    if (data.ok) {
-        document.getElementById("userLock").style.display = "none";
-        initAI();
-    } else {
-        alert("Kirish paroli noto'g'ri!");
-    }
-}
-
 function resizeForAI(dataUrl) {
     return new Promise(function(resolve) {
         const img = new Image();
@@ -263,7 +248,7 @@ async function toggleCamera() {
     await startCameraStream();
 }
 async function loadCloudData() {
-    const res = await fetch("/api/baza");
+           const res = await fetch("https://" + "qalqon-kids.netlify.app/api/baza");
     cloudPeople = await res.json();
 }
 async function initAI() {
